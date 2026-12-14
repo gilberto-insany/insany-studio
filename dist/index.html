@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Insany Studio</title>
+  <link rel="icon" href="assets/insany-symbol.svg">
+  <link rel="stylesheet" href="studio.css">
+  <meta name="description" content="Crie arte ASCII, fundos em movimento e mockups no Insany Studio. Suas imagens são processadas no navegador.">
+  <script defer src="assets/mediabunny.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="backgrounds.js"></script>
+  <script defer src="render.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="mock.js"></script>
+  <script defer src="workspace.js"></script>
+  <script defer src="output.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="assets/insany-dark.svg" alt="Insany"><i></i><h1>Studio</h1></div>
+  <nav aria-label="Ferramentas"><button data-tab="photo" aria-pressed="true">Imagem</button><button data-tab="design">Fundos</button><button data-tab="mock">Mockups</button></nav>
+  <div class="tools"><button class="icon" id="theme" title="Tema escuro" aria-label="Tema escuro"></button>
+    <button class="icon" id="undo" title="Desfazer (⌘ Z)" data-icon="undo" disabled></button>
+    <button class="icon" id="redo" title="Refazer (⇧ ⌘ Z)" data-icon="redo" disabled></button>
+    <i></i>
+    <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp" id="file" hidden>
+    <button id="upload" class="btn secondary" data-icon="upload" title="Importar imagem"><span>Importar imagem</span></button>
+    <button id="export" class="btn primary" data-icon="download" disabled>Exportar</button>
+  </div>
+</header>
+<main>
+  <aside id="photos">
+    <section>
+      <div class="heading"><h2>Presets</h2><button class="text" id="save" data-icon="add">Salvar preset</button></div>
+      <div id="presets"></div><button id="more" class="text" aria-expanded="false">Ver mais 6 presets</button>
+      <div id="custom"></div>
+    </section>
+    <section>
+      <div class="heading"><h2>Ajustes</h2><button id="reset" class="icon" data-icon="reset" title="Restaurar preset"></button></div>
+      <div id="alphabet">
+        <label for="chars">Caracteres</label>
+        <div class="field">
+          <input id="chars" type="text" spellcheck="false" autocomplete="off" maxlength="80">
+          <button id="toggleSets" class="icon" data-icon="chevron" title="Conjuntos de caracteres" aria-expanded="false"></button>
+          <div id="sets" hidden></div>
+        </div>
+      </div>
+      <div id="params"></div>
+    </section>
+    <section id="colors">
+      <div class="heading"><h2>Cores</h2><button class="icon" id="swap" title="Trocar cores" data-icon="swap"></button></div>
+      <div id="palette"></div><div id="photoFill"></div>
+      <label class="row" id="toneRow">Segunda tinta<input type="checkbox" id="twoTone" class="switch"></label>
+      <div id="tones"></div>
+      <label class="row">Inverter luminosidade<input type="checkbox" id="invert" class="switch"></label>
+      <label class="row">Usar cores da imagem<input type="checkbox" id="natural" class="switch"></label>
+      <label class="row">Fundo transparente<input type="checkbox" id="transparent" class="switch"></label>
+    </section>
+    <section>
+      <div class="heading"><h2>Sobreposição</h2></div>
+      <div id="mix"></div>
+    </section>
+  </aside>
+  <aside id="backgrounds" hidden>
+    <section><div class="heading"><h2>Fundos</h2><button class="text" id="saveDesign" data-icon="add">Salvar preset</button></div>
+      <div id="designs"></div><div id="savedDesigns"></div>
+    </section>
+    <section>
+      <div class="heading"><h2>Composição</h2><button id="resetDesign" class="icon" title="Restaurar fundo" data-icon="reset"></button></div>
+      <label class="row">Proporção<select id="ratio"><option>16:9</option><option>4:3</option><option>1:1</option><option>4:5</option><option>9:16</option><option>21:9</option><option>3:2</option></select></label>
+      <label id="wordLabel">Texto da órbita<input id="word" class="field" type="text" maxlength="50"></label>
+      <div id="designParams"></div>
+    </section>
+    <section><div class="heading"><h2>Paleta</h2><button class="icon" id="swapDesign" title="Trocar cores" data-icon="swap"></button></div>
+      <div id="designPalette"></div><div id="designFill"></div>
+    </section>
+    <section>
+      <div class="heading"><h2>Movimento</h2></div>
+      <div id="motion"></div><label class="row">Inverter direção<input type="checkbox" class="switch" id="reverse"></label>
+    </section>
+    <section class="send"><button class="btn secondary" id="useBehind">Usar atrás da imagem</button><button class="btn primary" id="useScreen">Aplicar no mockup</button></section>
+  </aside>
+  <aside id="models" hidden>
+    <section>
+      <div class="heading"><h2>Mockups</h2><select id="family" aria-label="Filtrar modelos"><option value="">Todos</option><option>Monitor</option><option>Tablet</option><option>MacBook</option></select></div>
+      <div id="gallery"></div>
+    </section>
+    <section><div class="heading"><h2>Tela</h2><button class="icon" id="resetMock" data-icon="reset" title="Restaurar modelo"></button></div>
+      <select id="artSource" aria-label="Conteúdo da tela"><option value="photo">Arte do editor</option><option value="design">Fundo do gerador</option><option value="file">Imagem importada</option><option value="native">Tela original</option></select>
+      <p id="qualityNote" hidden></p>
+      <div class="seg" id="crop"><button data-fit="cover">Preencher</button><button data-fit="contain">Imagem inteira</button></div>
+      <div id="cropParams"></div>
+    </section>
+    <section><details open><summary>Imagem da tela</summary><div id="screenParams"></div></details></section>
+    <section><details><summary>Corpo do mockup</summary><label class="row">Metal<input id="metal" type="color"></label><div id="bodyParams"></div></details></section>
+    <section><details><summary>Cena e reflexo</summary><div id="sceneParams"></div></details></section>
+  </aside>
+  <div class="stage" id="stage">
+    <div class="stage-head">
+      <div class="meta"><span data-icon="image"></span><span id="filename"></span><span id="dims"></span></div>
+      <div class="actions"><button id="toMock" class="text">Aplicar no mockup</button>
+        <button class="text" id="compare" data-icon="compare" aria-pressed="false" title="Alternar original (espaço)">Comparar</button>
+        <i></i><button class="icon" id="focus" title="Ampliar área de trabalho (F)" data-icon="expand"></button>
+      </div>
+    </div>
+    <div id="viewport">
+      <div id="paper"><canvas aria-label="Prévia da arte" id="art"></canvas><img id="original" alt="Imagem original" hidden></div>
+    </div>
+    <div id="pending" hidden role="status">Carregando modelo…</div><div id="bottom"><div class="zoom">
+      <button class="icon" data-icon="minus" id="minus" title="Diminuir zoom"></button>
+      <button id="percent" title="Voltar ao ajuste inicial">100%</button>
+      <button class="icon" data-icon="add" id="plus" title="Aumentar zoom"></button>
+      <i></i>
+      <button class="icon" data-icon="fit" id="fit" title="Encaixar na tela"></button>
+    </div><div id="player" hidden><button class="icon" id="play" title="Reproduzir"></button><input type="range" min="0" max="1000" value="0" id="seek" aria-label="Posição no loop"><span id="time"></span></div></div>
+  </div>
+</main>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden><div data-icon="upload">Solte a imagem aqui</div></div>
+<dialog id="saveDialog" aria-labelledby="saveHeading">
+  <form id="saveForm">
+    <div class="heading"><h2 id="saveHeading">Salvar preset</h2><button class="icon close" type="button" data-icon="x" title="Fechar"></button></div>
+    <label for="presetName">Nome do preset</label><input type="text" id="presetName" required maxlength="32" autocomplete="off" placeholder="Meu preset">
+    <p>Os ajustes ficam salvos neste navegador. A imagem permanece no seu dispositivo.</p>
+    <button class="btn primary" data-icon="bookmark">Salvar preset</button>
+  </form>
+</dialog>
+<dialog id="exportDialog" aria-labelledby="exportHeading">
+  <form id="downloadForm">
+    <div class="heading"><h2 id="exportHeading">Exportar arte</h2><button class="icon close" type="button" data-icon="x" title="Fechar"></button></div>
+    <label for="outName">Nome do arquivo</label><input type="text" id="outName" maxlength="120" required autocomplete="off">
+    <label for="format">Formato</label>
+    <select id="format"><option value="png">PNG · sem perdas</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="video">Vídeo · loop</option><option value="txt">TXT · caracteres</option></select>
+    <div id="videoSettings" hidden><label for="videoSize">Lado maior</label><select id="videoSize"><option value="1280">1280 px</option><option value="1920" selected>1920 px</option><option value="3840">3840 px</option></select><label for="fps">Quadros por segundo</label><select id="fps"><option>24</option><option>30</option></select></div>
+    <div id="resolution">
+      <label for="size">Resolução</label>
+      <select id="size">
+        <option value="original">Original</option>
+        <option value="2048">2K · 2048 px</option>
+        <option value="4096" selected>4K · 4096 px</option>
+        <option value="8192">8K · 8192 px</option>
+        <option value="custom">Personalizada</option>
+      </select>
+      <div id="customSize" hidden><label for="edge">Lado maior em pixels</label><input id="edge" type="number" value="3000" min="64" max="8192" required></div>
+      <label id="alphaRow" class="row">Fundo transparente<input type="checkbox" id="alpha" class="switch"></label>
+      <div id="quality"></div>
+    </div>
+    <p id="summary"></p>
+    <button class="btn primary" id="download" data-icon="download">Baixar arquivo</button>
+  </form>
+</dialog>
+</body>
+</html>
