@@ -279,7 +279,7 @@ function importFile(f){
   if(!f)return;
   if(!/^image\/(jpeg|png|webp|avif|gif|bmp)$/.test(f.type))return toast('Escolha uma imagem PNG, JPG, WebP, AVIF, GIF ou BMP.');
   if(tab==='mock')return mockUpload(f);
-  if(tab==='design')switchTab('photo');
+  if(tab==='design'||tab==='qr')switchTab('photo');
   loadImage(URL.createObjectURL(f),f.name);
 }
 $('upload').onclick=()=>$('file').click();

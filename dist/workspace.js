@@ -18,10 +18,10 @@ $('more').onclick=()=>{
   const open=$('presets').classList.toggle('all');
   $('more').setAttribute('aria-expanded',open);$('more').textContent=open?'Ver menos':'Ver mais 6 presets';
 };
-const config=group=>group==='photo'?state:design;
+const config=group=>group==='photo'?state:group==='qr'?qr.colors:design;
 function edit(group,k,v,done=false){
   if(group==='photo')change(k,v,done);
-  else{design[k]=v;preview()}
+  else{config(group)[k]=v;preview()}
 }
 function swatch(parent,group,k,label){
   const id=group+k;
@@ -65,6 +65,8 @@ function syncFill(group,s){
   readRange(group+'angle',s.angle);
 }
 makeFill('photo');makeFill('design');
+swatch('qrPalette','qr','ink','Código');swatch('qrPalette','qr','bg','Fundo');
+for(const k of ['ink','bg'])$('qr'+k).value=$('qr'+k+'Hex').value=qr.colors[k];
 swatch('designPalette','design','ink','Desenho');swatch('designPalette','design','bg','Fundo');
 const ranges=[
  ['density','Densidade',24,280],['amount','Intensidade',0,100,'%'],['size','Escala',35,170,'%'],
@@ -121,6 +123,7 @@ for(const item of designs){
   b.onclick=()=>pickDesign(item);$('designs').append(b);
 }
 function frameSource(){
+  if(tab==='qr')return {naturalWidth:1024,naturalHeight:1024};
   if(tab==='design')return ratioSource(design.ratio);
   if(tab==='mock')return {naturalWidth:model.width,naturalHeight:model.height};
   return img;
@@ -132,12 +135,17 @@ function motionAvailable(){
 }
 function switchTab(next){
   if(exporting)return;
+  if(location.protocol!=='file:'&&(!location.hash||location.hash==='#qr')){
+    const hash=next==='qr'?'#qr':'';
+    if(location.hash!==hash)history.replaceState(history.state,'',location.pathname+location.search+hash);
+  }
   tab=next;showOriginal(false);
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===next));
   $('photos').hidden=$('undo').hidden=$('redo').hidden=$('compare').hidden=next!=='photo';
   $('backgrounds').hidden=next!=='design';$('models').hidden=next!=='mock';
-  $('toMock').hidden=next==='mock';$('pending').hidden=true;
-  $('upload').hidden=next==='design';
+  $('qrPanel').hidden=next!=='qr';$('qrEmpty').hidden=true;$('paper').hidden=false;
+  $('toMock').hidden=next==='mock'||next==='qr';$('pending').hidden=true;
+  $('upload').hidden=next==='design'||next==='qr';
   $('upload').querySelector('span').textContent=next==='mock'?'Importar tela':'Importar imagem';
   if(next==='mock'){if(!modelImages)selectModel(model);else adjustMock()}
   if(next==='design')syncDesign();
@@ -145,7 +153,7 @@ function switchTab(next){
   setZoom(1);preview();
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
-  if(b.dataset.tab==='mock'&&tab!=='mock')screen=tab;
+  if(b.dataset.tab==='mock'&&tab!=='mock'&&tab!=='qr')screen=tab;
   switchTab(b.dataset.tab);
 });
 $('useScreen').onclick=$('toMock').onclick=()=>{screen=tab;switchTab('mock')};
@@ -194,6 +202,7 @@ function paint(){
 function preview(){
   cancelAnimationFrame(redraw);
   painting=null;
+  if(tab==='qr'){setPlaying(false);$('player').hidden=true;qr.draw();return}
   redraw=requestAnimationFrame(()=>{
     if(!img||exporting)return;
     const source=frameSource();
@@ -230,5 +239,5 @@ function setPlaying(on){
 $('play').onclick=()=>setPlaying(!playing);
 $('seek').oninput=()=>{setPlaying(false);position=+$('seek').value/1000;paint()};
 new ResizeObserver(fitView).observe($('viewport'));
-setupMock();listSaved();customList();snapshot={...state};sync();switchTab('photo');setPlaying(false);
+setupMock();listSaved();customList();snapshot={...state};sync();switchTab(location.hash==='#qr'?'qr':'photo');setPlaying(false);
 loadImage("assets/papoula.png",'Papoula.png',true);

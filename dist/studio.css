@@ -192,4 +192,22 @@ summary:hover{color:var(--blue)}
 @media(max-width:365px){#time,.brand img{display:none}.brand h1{display:block}.tools .btn{padding:0 7px}}
 
 #family,#ratio{width:48%}.row select{width:62%}.actions .text{flex:none}#bottom{flex:none}#viewport{min-height:0}
-@media(min-width:1091px){nav{position:absolute;left:50%;transform:translateX(-50%)}}
+@media(min-width:1340px){nav{position:absolute;left:50%;transform:translateX(-50%)}}
+
+#qrText{display:block;width:100%;resize:vertical;min-height:84px;border:0;padding:11px 12px;border-radius:8px;background:var(--soft);color:inherit;font:14px/1.55 var(--mono);overflow-wrap:anywhere}
+#qrText:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#qrText,#qrPanel select{margin-top:8px}
+#qrPanel p{font-size:12px;color:var(--gray);margin:9px 0 0}
+#qrPanel #qrWarning{color:var(--blue);margin:0 0 14px}
+#qrPalette{margin-bottom:16px}
+.qr-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.qr-actions .btn{margin:0;padding:0 6px;gap:6px}
+#qrForm .btn{margin-top:22px}
+.qr-preview{image-rendering:pixelated}
+@media(min-width:741px) and (max-height:820px){
+  #qrPanel section{padding-block:12px 16px}
+  #qrPanel .heading{margin-bottom:8px}
+  #qrText{height:86px}
+}
+#qrEmpty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--gray);text-align:center;width:min(85%,300px)}
+@media(max-width:740px){nav button{padding:0 4px;font-size:12px}#qrText{font-size:16px}}

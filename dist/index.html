@@ -8,7 +8,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" sizes="any" href="assets/insany-favicon.svg">
   <link rel="stylesheet" href="studio.css">
-  <meta name="description" content="Crie arte ASCII, fundos em movimento e mockups no Insany Studio. Suas imagens são processadas no navegador.">
+  <meta name="description" content="Crie arte ASCII, fundos em movimento, mockups e QR Codes no Insany Studio. Suas imagens são processadas no navegador.">
   <script defer src="assets/mediabunny.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="renderer.js"></script>
@@ -16,13 +16,15 @@
   <script defer src="render.js"></script>
   <script defer src="studio.js"></script>
   <script defer src="mock.js"></script>
+  <script defer src="assets/qrcode.js"></script>
+  <script defer src="qr.js"></script>
   <script defer src="workspace.js"></script>
   <script defer src="output.js"></script>
 </head>
 <body>
 <header>
   <div class="brand"><img src="assets/insany-dark.svg" alt="Insany"><i></i><h1>Studio</h1></div>
-  <nav aria-label="Ferramentas"><button data-tab="photo" aria-pressed="true">Imagem</button><button data-tab="design">Fundos</button><button data-tab="mock">Mockups</button></nav>
+  <nav aria-label="Ferramentas"><button data-tab="photo" aria-pressed="true">Imagem</button><button data-tab="design">Fundos</button><button data-tab="mock">Mockups</button><button data-tab="qr">QR Code</button></nav>
   <div class="tools"><button class="icon" id="theme" title="Tema escuro" aria-label="Tema escuro"></button>
     <button class="icon" id="undo" title="Desfazer (⌘ Z)" data-icon="undo" disabled></button>
     <button class="icon" id="redo" title="Refazer (⇧ ⌘ Z)" data-icon="redo" disabled></button>
@@ -99,6 +101,36 @@
     <section><details><summary>Corpo do mockup</summary><label class="row">Metal<input id="metal" type="color"></label><div id="bodyParams"></div></details></section>
     <section><details><summary>Cena e reflexo</summary><div id="sceneParams"></div></details></section>
   </aside>
+  <aside id="qrPanel" hidden>
+    <section>
+      <div class="heading"><h2>QR Code</h2><button id="qrClear" class="text">Limpar</button></div>
+      <label for="qrText">Link ou texto</label>
+      <textarea id="qrText" rows="4" placeholder="https://exemplo.com" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="qrHint">https://insany-studio.insany-team-1573.chatgpt.site/</textarea>
+      <p id="qrHint">O conteúdo é convertido no seu navegador.</p>
+    </section>
+    <section>
+      <div class="heading"><h2>Aparência</h2></div>
+      <div id="qrPalette" class="stops"></div>
+      <p id="qrWarning" role="status" hidden>Para facilitar a leitura, use um código escuro sobre um fundo claro.</p>
+      <label for="qrLevel">Correção de erros</label>
+      <select id="qrLevel">
+        <option value="L">Baixa · L</option><option value="M" selected>Média · M</option>
+        <option value="Q">Alta · Q</option><option value="H">Máxima · H</option>
+      </select>
+    </section>
+    <section>
+      <div class="heading"><h2>Download</h2></div>
+      <label for="qrSize">Resolução do PNG</label>
+      <select id="qrSize">
+        <option value="512">512 × 512 px</option><option value="1024">1024 × 1024 px</option>
+        <option value="2048" selected>2048 × 2048 px</option><option value="4096">4096 × 4096 px</option>
+      </select>
+      <div class="qr-actions">
+        <button class="btn secondary" data-qr-download="svg" data-icon="download">Baixar SVG</button>
+        <button class="btn primary" data-qr-download="png" data-icon="download">Baixar PNG</button>
+      </div>
+    </section>
+  </aside>
   <div class="stage" id="stage">
     <div class="stage-head">
       <div class="meta"><span data-icon="image"></span><span id="filename"></span><span id="dims"></span></div>
@@ -110,6 +142,7 @@
     <div id="viewport">
       <div id="paper"><canvas aria-label="Prévia da arte" id="art"></canvas><img id="original" alt="Imagem original" hidden></div>
     </div>
+    <div id="qrEmpty" role="status" hidden></div>
     <div id="pending" hidden role="status">Carregando modelo…</div><div id="bottom"><div class="zoom">
       <button class="icon" data-icon="minus" id="minus" title="Diminuir zoom"></button>
       <button id="percent" title="Voltar ao ajuste inicial">100%</button>
@@ -127,6 +160,16 @@
     <label for="presetName">Nome do preset</label><input type="text" id="presetName" required maxlength="32" autocomplete="off" placeholder="Meu preset">
     <p>Os ajustes ficam salvos neste navegador. A imagem permanece no seu dispositivo.</p>
     <button class="btn primary" data-icon="bookmark">Salvar preset</button>
+  </form>
+</dialog>
+<dialog id="qrExport" aria-labelledby="qrHeading">
+  <form id="qrForm">
+    <div class="heading"><h2 id="qrHeading">Exportar QR Code</h2><button class="icon close" type="button" data-icon="x" title="Fechar"></button></div>
+    <label for="qrName">Nome do arquivo</label><input type="text" id="qrName" value="qr-code" maxlength="120" required autocomplete="off">
+    <label for="qrFormat">Formato</label>
+    <select id="qrFormat"><option value="png">PNG · imagem</option><option value="svg">SVG · vetor</option></select>
+    <div id="qrDialogSizeRow"><label for="qrDialogSize">Resolução</label><select id="qrDialogSize"></select></div>
+    <button class="btn primary" data-icon="download">Baixar arquivo</button>
   </form>
 </dialog>
 <dialog id="exportDialog" aria-labelledby="exportHeading">

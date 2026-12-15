@@ -21,6 +21,7 @@ function updateExport(){
     w+' × '+h+' px · '+(video?design.duration+' s · MP4 ou WebM conforme o navegador':tab==='mock'?'Resolução nativa':!$('alphaRow').hidden&&$('alpha').checked?'Sem cor de fundo':'Com fundo');
 }
 $('export').onclick=()=>{
+  if(tab==='qr')return qr.open();
   setPlaying(false);showOriginal(false);
   $('outName').value=tab==='photo'?name.replace(/\.[^.]+$/,'')+'-'+state.mode:tab==='design'?design.name:'Insany-'+model.family+'-'+model.id;
   const txt=$('format').querySelector('[value=txt]'),video=$('format').querySelector('[value=video]');
